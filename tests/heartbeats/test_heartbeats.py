@@ -1,4 +1,5 @@
 import logging
+import time
 from typing import Any
 
 import pytest
@@ -37,6 +38,7 @@ def test_requests_retry_session() -> None:
     assert retry.read == retries
     assert retry.backoff_factor == backoff_factor
     assert retry.status_forcelist == status_forcelist
+    assert retry.respect_retry_after_header is False
 
 
 @pytest.mark.parametrize("enabled", (True, False))
@@ -103,6 +105,23 @@ def test_send_heartbeat_not_found(responses: RequestsMock, caplog: Any) -> None:
     assert len(caplog.records) == 1
     record = caplog.records[0]
     assert "was not found." in record.message
+
+
+def test_send_heartbeat_rate_limited(responses: RequestsMock, caplog: Any) -> None:
+    """Make sure a 429 is logged and not retried, even with a Retry-After header."""
+
+    url = f"{settings.OPSDUTY_BASE_URL}/heartbeats/checkin/rate-limited/"
+
+    responses.add(responses.GET, url=url, status=429, headers={"Retry-After": "60"})
+
+    start = time.monotonic()
+    with caplog.at_level(logging.WARNING):
+        assert not send_heartbeat_checkin(heartbeat="rate-limited", environment=None)
+
+    assert time.monotonic() - start < 1
+    assert len(responses.calls) == 1
+    assert len(caplog.records) == 1
+    assert "rate limited" in caplog.records[0].message
 
 
 def test_decorator_adds_flag() -> None:

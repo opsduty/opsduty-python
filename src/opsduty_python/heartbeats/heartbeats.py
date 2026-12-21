@@ -30,6 +30,7 @@ def requests_retry_session(
         connect=retries,
         backoff_factor=backoff_factor,
         status_forcelist=status_forcelist,
+        respect_retry_after_header=False,
     )
 
     adapter = HTTPAdapter(max_retries=retry)
@@ -65,6 +66,12 @@ def send_heartbeat_checkin(
         if exc.response is not None and exc.response.status_code == 404:
             logger.warning(
                 "Heartbeat with ID: %s and environment: %s was not found.",
+                heartbeat,
+                environment,
+            )
+        elif exc.response is not None and exc.response.status_code == 429:
+            logger.warning(
+                "Heartbeat (%s:%s) checkin was rate limited.",
                 heartbeat,
                 environment,
             )
