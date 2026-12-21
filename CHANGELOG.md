@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/opsduty/opsduty-python/compare/0.3.0...0.3.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* Do not block on rate limited heartbeat checkins ([#38](https://github.com/opsduty/opsduty-python/issues/38)) ([a475756](https://github.com/opsduty/opsduty-python/commit/a47575620b6acc6a1c887b8e94c2ae864a396925))
+
 ## [0.3.0](https://github.com/opsduty/opsduty-python/compare/0.2.7...0.3.0) (2026-11-10)
 
 
